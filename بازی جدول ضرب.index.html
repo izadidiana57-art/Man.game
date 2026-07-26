@@ -1,0 +1,405 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی بادکنک‌های جدول ضرب</title>
+
+<style>
+
+body{
+margin:0;
+font-family:tahoma;
+overflow:hidden;
+background:linear-gradient(#87CEEB,#dff7ff);
+}
+
+.screen{
+display:none;
+width:100vw;
+height:100vh;
+text-align:center;
+position:absolute;
+top:0;
+left:0;
+}
+
+.show{
+display:block;
+}
+
+h1{
+margin-top:40px;
+color:#ff4081;
+font-size:42px;
+}
+
+button{
+padding:15px 35px;
+font-size:24px;
+border:none;
+border-radius:15px;
+background:#4CAF50;
+color:white;
+cursor:pointer;
+}
+
+#teacher{
+font-size:28px;
+color:#004d40;
+margin-top:20px;
+}
+
+#msg{
+font-size:24px;
+margin:25px;
+color:#333;
+line-height:45px;
+}
+
+.cloud{
+position:absolute;
+width:120px;
+height:60px;
+background:white;
+border-radius:50px;
+opacity:.8;
+animation:moveCloud 30s linear infinite;
+}
+
+.cloud:before{
+content:"";
+position:absolute;
+width:60px;
+height:60px;
+background:white;
+border-radius:50%;
+left:15px;
+top:-20px;
+}
+
+.cloud:after{
+content:"";
+position:absolute;
+width:70px;
+height:70px;
+background:white;
+border-radius:50%;
+right:15px;
+top:-25px;
+}
+
+@keyframes moveCloud{
+
+from{
+left:-150px;
+}
+
+to{
+left:110%;
+}
+
+}
+
+#hud{
+
+display:flex;
+justify-content:space-around;
+font-size:28px;
+margin-top:15px;
+font-weight:bold;
+
+}
+
+#question{
+
+font-size:45px;
+margin-top:25px;
+
+}
+
+#balloons{
+
+position:relative;
+width:100%;
+height:75vh;
+
+}
+
+.balloon{
+
+position:absolute;
+width:90px;
+height:120px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:30px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+animation:float 10s linear forwards;
+
+}
+
+.balloon:after{
+
+content:"";
+position:absolute;
+bottom:-28px;
+left:44px;
+width:2px;
+height:28px;
+background:#555;
+
+}
+
+@keyframes float{
+
+from{
+
+top:100%;
+}
+
+to{
+
+top:-140px;
+
+}
+
+}
+
+.red{background:#ff5252;}
+.blue{background:#42a5f5;}
+.green{background:#66bb6a;}
+.orange{background:#ffa726;}
+
+#end h2{
+
+margin-top:80px;
+font-size:45px;
+color:#ff9800;
+
+}
+
+#result{
+
+font-size:34px;
+margin:30px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="home" class="screen show">
+
+<div class="cloud" style="top:80px"></div>
+<div class="cloud" style="top:180px;animation-delay:8s"></div>
+
+<h1>🎈 بازی بادکنک‌های جدول ضرب 🎈</h1>
+
+<div id="teacher">
+آموزگار: عاطفه منصوری
+</div>
+
+<div id="msg">
+
+سلام قهرمان 🌟<br><br>
+
+امروز قرار است با حل جدول ضرب،
+بادکنک‌های درست را بترکانی و امتیاز جمع کنی.<br><br>
+
+یادت باشد:
+هر تلاش تو یعنی یک قدم به موفقیت.
+
+</div>
+
+<button onclick="startGame()">
+شروع بازی
+</button>
+
+</div>
+
+<div id="game" class="screen">
+
+<div id="hud">
+
+<div>❤️ <span id="life">3</span></div>
+
+<div>⭐ <span id="score">0</span></div>
+
+</div>
+
+<div id="question"></div>
+
+<div id="balloons"></div>
+
+</div>
+
+<div id="end" class="screen">
+
+<h2>
+🏆 آفرین قهرمان!
+</h2>
+
+<div id="result"></div>
+
+<p style="font-size:28px;line-height:50px">
+
+به خودت افتخار کن.<br>
+
+هر بار که تمرین می‌کنی،
+باهوش‌تر و قوی‌تر می‌شوی.<br><br>
+
+🌸 آموزگار: عاطفه منصوری 🌸
+
+</p>
+
+<button onclick="location.reload()">
+
+🔄 بازی دوباره
+
+</button>
+
+</div>
+<script>
+
+let score=0;
+let life=3;
+let q=0;
+let answer=0;
+
+function startGame(){
+
+home.classList.remove("show");
+game.classList.add("show");
+
+nextQuestion();
+
+}
+
+function nextQuestion(){
+
+if(life<=0 || q==10){
+
+finish();
+
+return;
+
+}
+
+q++;
+
+let a=Math.floor(Math.random()*10)+1;
+let b=Math.floor(Math.random()*10)+1;
+
+answer=a*b;
+
+question.innerHTML="سؤال "+q+" از 10<br><br>"+a+" × "+b+" = ؟";
+
+balloons.innerHTML="";
+
+let nums=[answer];
+
+while(nums.length<4){
+
+let n=answer+Math.floor(Math.random()*11)-5;
+
+if(n<0)n=0;
+
+if(!nums.includes(n))
+nums.push(n);
+
+}
+
+nums.sort(()=>Math.random()-0.5);
+
+let colors=["red","blue","green","orange"];
+
+for(let i=0;i<4;i++){
+
+let bal=document.createElement("div");
+
+bal.className="balloon "+colors[i];
+
+bal.innerHTML=nums[i];
+
+bal.style.left=(10+i*22)+"%";
+
+bal.onclick=function(){
+
+check(nums[i]);
+
+}
+
+balloons.appendChild(bal);
+
+}
+
+}
+
+function check(n){
+
+if(n==answer){
+
+score+=10;
+
+score.innerHTML=score;
+
+document.getElementById("score").innerHTML=score;
+
+alert("🎉 آفرین! جواب درست بود.");
+
+}else{
+
+life--;
+
+document.getElementById("life").innerHTML=life;
+
+alert("❌ دوباره تلاش کن.");
+
+}
+
+setTimeout(nextQuestion,400);
+
+}
+
+function finish(){
+
+game.classList.remove("show");
+
+end.classList.add("show");
+
+let text="";
+
+if(score>=90){
+
+text="🌟 عالی بود! تو استاد جدول ضرب هستی.<br>امتیاز: "+score;
+
+}
+
+else if(score>=60){
+
+text="👏 خیلی خوب بود! فقط کمی تمرین بیشتر لازم داری.<br>امتیاز: "+score;
+
+}
+
+else{
+
+text="❤️ ناامید نشو! هر قهرمانی با تمرین موفق می‌شود.<br>امتیاز: "+score;
+
+}
+
+result.innerHTML=text;
+
+}
+
+</script>
+
+</body>
+</html>
